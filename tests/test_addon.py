@@ -66,6 +66,7 @@ class AddonStructureTests(unittest.TestCase):
         options = (ADDON / "Options.lua").read_text()
         self.assertIn("ActiveRow.lua", toc)
         self.assertNotIn("LayoutProof.lua", toc)
+        self.assertNotIn("PetFlyoutMovers.lua", toc)
         self.assertNotIn("Glyphs.lua", toc)
         self.assertIn("SecureProbe.lua", toc)
         self.assertIn("InitializeActiveRow", core)
@@ -76,6 +77,8 @@ class AddonStructureTests(unittest.TestCase):
         self.assertNotIn('"Layout"', options)
         self.assertNotIn("ns.InitializeGlyphs()", core)
         self.assertNotIn("SlashCmdList", core)
+        source = "\n".join(path.read_text() for path in ADDON.glob("*.lua"))
+        self.assertNotIn(".anchorInfo", source)
 
     def test_secure_probe_is_diagnostic_only(self):
         core = (ADDON / "Core.lua").read_text()
@@ -116,6 +119,28 @@ class AddonStructureTests(unittest.TestCase):
         ):
             self.assertNotIn(operation, row)
 
+    def test_shoulder_indicator_movers_are_visual_only(self):
+        core = (ADDON / "Core.lua").read_text()
+        shoulders = (ADDON / "ShoulderIndicators.lua").read_text()
+        self.assertRegex(core, r"shoulderIndicators\s*=\s*\{")
+        self.assertRegex(shoulders, r"IndicatorsEnabled")
+        self.assertIn("LeftShoulderBackground", shoulders)
+        self.assertIn("RightShoulderBackground", shoulders)
+        self.assertIn("LeftShoulderIcon", shoulders)
+        self.assertIn("RightShoulderIcon", shoulders)
+        self.assertIn("LeftShoulderHighlight", shoulders)
+        self.assertIn("RightShoulderHighlight", shoulders)
+        self.assertIn("EUI.MakeUnlockElement", shoulders)
+        self.assertIn("InCombatLockdown", shoulders)
+        for operation in (
+            "SetBinding",
+            "SetOverrideBinding",
+            "SetAttribute",
+            "RegisterStateDriver",
+            "SetCVar",
+        ):
+            self.assertNotIn(operation, shoulders)
+
     def test_eui_theme_uses_owned_button_overlays(self):
         appearance = (ADDON / "Appearance.lua").read_text()
         self.assertIn("S.Panel", appearance)
@@ -125,6 +150,21 @@ class AddonStructureTests(unittest.TestCase):
         self.assertNotIn("SetShapeToSquare", appearance)
         self.assertNotIn("SetShapeToCircle", appearance)
         self.assertNotIn("SetNativeArtAlpha", appearance)
+
+    def test_modifier_option_controls_only_blizzard_indicators(self):
+        toc = (ADDON / "PadSkinForever.toc").read_text()
+        core = (ADDON / "Core.lua").read_text()
+        options = (ADDON / "Options.lua").read_text()
+        indicators = (ADDON / "ModifierIndicators.lua").read_text()
+        self.assertNotIn("Badges.lua", toc)
+        self.assertIn("ModifierIndicators.lua", toc)
+        self.assertIn("nativeModifierIndicators", core)
+        self.assertIn("Show Blizzard modifier indicators", options)
+        self.assertIn("pageUnit.LeftIcon", indicators)
+        self.assertIn("pageUnit.RightIcon", indicators)
+        self.assertIn("pageUnit.CenteredIcons", indicators)
+        self.assertNotIn("CreateFrame", indicators)
+        self.assertNotIn("SetPoint", indicators)
 
 
 if __name__ == "__main__":

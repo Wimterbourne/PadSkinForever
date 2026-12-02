@@ -6,8 +6,7 @@ action bars on World of Warcraft Forever.
 The add-on is being rebuilt around a strict ownership boundary:
 
 - Blizzard owns actions, bindings, paging, prompts, flyouts, and gameplay logic.
-- PadSkinForever owns its optional row layout, EUI visual overlays, and modifier
-  badges.
+- PadSkinForever owns its optional row layout and EUI visual overlays.
 - EllesmereUI supplies the settings panel, live visual theme, and Unlock Mode.
 
 ## Current alpha
@@ -22,19 +21,21 @@ Forever's gamepad binding stack; open PadSkinForever through EllesmereUI.
 The current foundation provides:
 
 - EllesmereUI Appearance and Compatibility pages;
-- four PadSkinForever-owned modifier badges;
-- independent badge placement through EllesmereUI Unlock Mode;
+- visibility control for Blizzard's native LT/RT/LT+RT indicators;
 - one Unlock Mode mover for the complete experimental active row;
-- live EUI skin and font integration for those badges;
+- optional independent movers for Blizzard's LB/RB targeting indicators;
+- live EUI skin integration for PSF-owned borders;
 - read-only observation of Blizzard's native gamepad frame and relevant CVars;
 - optional PSF-owned borders on Blizzard's native action buttons.
 
 The public skin facade is hosted by the optional EllesmereUI Blizzard Skins+
 module. When that module or third-party skinning is disabled, PadSkinForever
-keeps a small built-in border and badge fallback.
+keeps a small built-in border fallback.
 
-BASE intentionally has no badge. EUI glow styles remain reserved for future
-individual proc, checked, and highlight states, never for a complete row.
+PadSkinForever does not create replacement modifier badges. It only shows or
+hides Blizzard's native LT/RT/LT+RT indicators. EUI glow styles remain reserved
+for future individual proc, checked, and highlight states, never for a complete
+row.
 
 ## Requirements
 
@@ -52,10 +53,18 @@ native buttons, or assign their actions. The optional row changes only anchors
 and securely restores them after Blizzard's modifier, click, and flyout paths.
 Disabling it and reloading restores the native layout.
 
-BASE/LT/RT/LT+RT, button presses, targeting, and flyout closure were validated
-in game. Vehicle/possess and stance replacement bars remain structurally
-covered but were not available for ingame validation. External add-on code and
-assets are not copied.
+The optional LB/RB movers reposition only Blizzard's targeting-indicator
+textures. Blizzard retains targeting, pressed highlights, and controller
+bindings. Disabling the movers and reloading restores their native positions.
+
+BASE/LT/RT/LT+RT, button presses, targeting, LB/RB indicators, and flyout
+closure were validated in game. Vehicle/possess and stance replacement bars
+remain structurally covered but were not available for ingame validation.
+External add-on code and assets are not copied.
+
+The native pet command and pet ability class-actionbuttons intentionally remain
+in Blizzard's layout. Moving their internal layout anchor taints protected
+gamepad targeting, so PadSkinForever does not offer movers for them.
 
 ## Development checks
 

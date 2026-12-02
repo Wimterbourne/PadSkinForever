@@ -1,7 +1,7 @@
 local ADDON_NAME, ns = ...
 
 ns.ADDON_NAME = ADDON_NAME
-ns.VERSION = "0.2.0-alpha"
+ns.VERSION = "0.3.0-alpha"
 
 local defaults = {
     appearance = {
@@ -19,15 +19,12 @@ local defaults = {
             y = 150,
         },
     },
-    badges = {
+    shoulderIndicators = {
+        enabled = false,
+        positions = {},
+    },
+    nativeModifierIndicators = {
         enabled = true,
-        size = 34,
-        positions = {
-            BASE = { point = "BOTTOM", relPoint = "BOTTOM", x = -57, y = 190 },
-            LT = { point = "BOTTOM", relPoint = "BOTTOM", x = -19, y = 190 },
-            RT = { point = "BOTTOM", relPoint = "BOTTOM", x = 19, y = 190 },
-            LTRT = { point = "BOTTOM", relPoint = "BOTTOM", x = 57, y = 190 },
-        },
     },
 }
 
@@ -48,6 +45,15 @@ local function MigrateSettings(db)
         db.layout.enabled = true
     end
     if db.diagnostics then db.diagnostics.layoutProof = nil end
+    db.petFlyoutMovers = nil
+
+    if type(db.nativeModifierIndicators) ~= "table"
+        and type(db.badges) == "table" then
+        db.nativeModifierIndicators = {
+            enabled = db.badges.enabled ~= false,
+        }
+    end
+    db.badges = nil
 end
 
 function ns.GetDB()
@@ -58,7 +64,8 @@ function ns.ResetSettings()
     PadSkinForeverDB = {}
     CopyDefaults(defaults, PadSkinForeverDB)
     if ns.RefreshLayoutPosition then ns.RefreshLayoutPosition() end
-    if ns.RefreshBadges then ns.RefreshBadges() end
+    if ns.RefreshShoulderIndicatorPositions then ns.RefreshShoulderIndicatorPositions() end
+    if ns.RefreshModifierIndicators then ns.RefreshModifierIndicators() end
     if ns.RefreshAppearance then ns.RefreshAppearance() end
 end
 
@@ -75,7 +82,8 @@ eventFrame:SetScript("OnEvent", function(_, event, name)
         if ns.InitializeGamepadObserver then ns.InitializeGamepadObserver() end
         if ns.InitializeSecureProbe then ns.InitializeSecureProbe() end
         if ns.InitializeActiveRow then ns.InitializeActiveRow() end
+        if ns.InitializeShoulderIndicators then ns.InitializeShoulderIndicators() end
         if ns.InitializeAppearance then ns.InitializeAppearance() end
-        if ns.InitializeBadges then ns.InitializeBadges() end
+        if ns.InitializeModifierIndicators then ns.InitializeModifierIndicators() end
     end
 end)

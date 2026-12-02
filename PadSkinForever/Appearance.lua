@@ -1,5 +1,6 @@
 local _, ns = ...
 
+local EUI = EllesmereUI
 local borders = setmetatable({}, { __mode = "k" })
 local initialized = false
 
@@ -86,3 +87,13 @@ ns.RegisterGamepadStateListener(function()
     if not initialized then ns.InitializeAppearance() end
     ns.RefreshAppearance()
 end)
+
+if EUI and EUI.RegisterSkin then
+    EUI.RegisterSkin(ns.ADDON_NAME, function(S)
+        ns.skinFacade = S
+        S.OnLooksChanged(function()
+            ns.RefreshAppearance()
+        end)
+        if ns.ApplyAppearanceSkin then ns.ApplyAppearanceSkin() end
+    end)
+end

@@ -2,7 +2,7 @@
 ## Title: PadSkinForever
 ## Notes: EllesmereUI presentation companion for native gamepad action bars on WoW Forever.
 ## Author: Wimterbourne
-## Version: 0.2.0-alpha
+## Version: 0.3.0-alpha
 ## SavedVariables: PadSkinForeverDB
 ## Dependencies: EllesmereUI
 ## OptionalDeps: EllesmereUIBlizzardSkin
@@ -13,6 +13,7 @@ Core.lua
 Gamepad.lua
 SecureProbe.lua
 ActiveRow.lua
+ShoulderIndicators.lua
 Appearance.lua
-Badges.lua
+ModifierIndicators.lua
 Options.lua

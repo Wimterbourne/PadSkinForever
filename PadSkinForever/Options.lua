@@ -18,19 +18,23 @@ local function BuildPage(pageName, parent, yOffset)
             end,
             "Adds PadSkinForever-owned borders to native gamepad buttons without changing their actions or layout."); y = y - h
 
-        _, h = W:SectionHeader(parent, "MODIFIER BADGES", y); y = y - h
-        _, h = W:Toggle(parent, "Show modifier badges", y,
-            function() return db.badges.enabled end,
+        _, h = W:SectionHeader(parent, "MODIFIER INDICATORS", y); y = y - h
+        _, h = W:Toggle(parent, "Show Blizzard modifier indicators", y,
+            function() return db.nativeModifierIndicators.enabled end,
             function(value)
-                db.badges.enabled = value
-                ns.RefreshBadges()
-            end); y = y - h
-        _, h = W:Slider(parent, "Badge size", y, 24, 64, 1,
-            function() return db.badges.size end,
+                db.nativeModifierIndicators.enabled = value
+                ns.RefreshModifierIndicators()
+            end,
+            "Shows or hides Blizzard's native LT, RT, and LT+RT indicators."); y = y - h
+
+        _, h = W:SectionHeader(parent, "SHOULDER TARGETING", y); y = y - h
+        _, h = W:Toggle(parent, "Independent LB/RB movers (reload required)", y,
+            function() return db.shoulderIndicators.enabled end,
             function(value)
-                db.badges.size = value
-                ns.RefreshBadges()
-            end); y = y - h
+                db.shoulderIndicators.enabled = value
+            end,
+            "Moves only Blizzard's visual LB/RB targeting indicators. Targeting and bindings remain native."); y = y - h
+
     elseif pageName == "Compatibility" then
         _, h = W:SectionHeader(parent, "ACTIVE ROW", y); y = y - h
         _, h = W:Toggle(parent, "Experimental active row (reload required)", y,

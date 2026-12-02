@@ -12,8 +12,8 @@ gamepad action bars. It uses only EllesmereUI's public extension APIs:
 
 No EllesmereUI files or private fields are modified. The public skin facade is
 optional at runtime because its dispatcher is hosted by EllesmereUI Blizzard
-Skins+. PSF-owned frames retain a built-in fallback when that host is absent or
-third-party skinning is disabled.
+Skins+. PSF-owned borders retain a built-in fallback when that host is absent
+or third-party skinning is disabled.
 
 ## Ownership
 
@@ -29,11 +29,12 @@ third-party skinning is disabled.
 ### PadSkinForever
 
 - EUI-owned action-button borders;
-- LT/RT/LT+RT modifier badges; BASE has no badge;
-- badge positions in `PadSkinForeverDB`;
+- visibility of Blizzard's native LT/RT/LT+RT indicators;
 - read-only observation of the active native gamepad bar;
 - optional secure anchoring of the eight active D-pad and face buttons;
-- active-row position in `PadSkinForeverDB`.
+- active-row position in `PadSkinForeverDB`;
+- optional independent placement of Blizzard's visual LB/RB targeting
+  indicators.
 
 ## Taint and license boundary
 
@@ -48,9 +49,17 @@ PadSkinForever must not:
 - assign actions or bindings through its secure layout;
 - write Blizzard gamepad CVars.
 
+The native pet command and pet ability class-actionbuttons are not moved.
+Changing their Blizzard `anchorInfo` layout table taints the class-action path,
+which can later call protected gamepad targeting functions. A one-button
+prototype produced `ADDON_ACTION_FORBIDDEN` for
+`SetPreferredGamepadInteractTarget` and was removed.
+
 The optional active row changes anchors only. Secure wrapped native events
 restore those anchors after layer changes, button presses, and flyout closure;
-Blizzard's buttons retain their original actions and behavior. External All
+Blizzard's buttons retain their original actions and behavior. Optional
+shoulder-indicator movers change only the background, icon, and pressed
+highlight texture anchors; targeting and bindings remain native. External All
 Rights Reserved source and assets are not copied, modified, or redistributed.
 
 ## Delivery sequence
