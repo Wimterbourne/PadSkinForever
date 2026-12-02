@@ -1,22 +1,16 @@
 ## Interface: 16001
 ## Title: PadSkinForever
-## Notes: Visual skin for Blizzard's native Forever gamepad bars and input legend. /psf
+## Notes: EllesmereUI theme companion for TriggerBar on WoW Forever.
 ## Author: Wimterbourne
-## Version: 0.9.9-alpha
+## Version: 0.1.0-alpha
 ## SavedVariables: PadSkinForeverDB
-## OptionalDeps: FontManager, LibSharedMedia-3.0
+## Dependencies: EllesmereUI, TriggerBar
+## OptionalDeps: EllesmereUIBlizzardSkin, Masque
+## AllowLoadGameType: forever
+## IconTexture: Interface\AddOns\PadSkinForever\Media\PSFLogo.tga
 
 Core.lua
-Fonts.lua
-UI.lua
-Debug.lua
-Glyphs.lua
-Buttons.lua
-Theme.lua
-UnitFrames.lua
-CombatHUD.lua
-Toasts.lua
-Legend.lua
-Skin.lua
+Gamepad.lua
+Appearance.lua
+Badges.lua
 Options.lua
-GameMenu.lua
