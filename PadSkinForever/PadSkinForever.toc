@@ -1,16 +1,18 @@
 ## Interface: 16001
 ## Title: PadSkinForever
-## Notes: EllesmereUI theme companion for TriggerBar on WoW Forever.
+## Notes: EllesmereUI presentation companion for native gamepad action bars on WoW Forever.
 ## Author: Wimterbourne
-## Version: 0.1.0-alpha
+## Version: 0.2.0-alpha
 ## SavedVariables: PadSkinForeverDB
-## Dependencies: EllesmereUI, TriggerBar
-## OptionalDeps: EllesmereUIBlizzardSkin, Masque
+## Dependencies: EllesmereUI
+## OptionalDeps: EllesmereUIBlizzardSkin
 ## AllowLoadGameType: forever
 ## IconTexture: Interface\AddOns\PadSkinForever\Media\PSFLogo.tga
 
 Core.lua
 Gamepad.lua
+SecureProbe.lua
+ActiveRow.lua
 Appearance.lua
 Badges.lua
 Options.lua

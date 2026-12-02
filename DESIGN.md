@@ -2,17 +2,18 @@
 
 ## Architecture
 
-PadSkinForever is a separate EllesmereUI theme companion for TriggerBar. It
-uses only EllesmereUI's public extension APIs:
+PadSkinForever is an EllesmereUI presentation companion for Blizzard's native
+gamepad action bars. It uses only EllesmereUI's public extension APIs:
 
 - `EllesmereUI.RegisterPlugin`
 - `EllesmereUI.RegisterSkin`
 - `EllesmereUI:RegisterUnlockElements`
 - `EllesmereUI.MakeUnlockElement`
 
-No EllesmereUI or TriggerBar files or private fields are modified. TriggerBar
-has no public theme API yet, so PadSkinForever does not inspect its anonymous
-frames or local namespace.
+No EllesmereUI files or private fields are modified. The public skin facade is
+optional at runtime because its dispatcher is hosted by EllesmereUI Blizzard
+Skins+. PSF-owned frames retain a built-in fallback when that host is absent or
+third-party skinning is disabled.
 
 ## Ownership
 
@@ -23,21 +24,16 @@ frames or local namespace.
 - compact/expanded settings;
 - action-button prompts;
 - empty action bars;
-- native action buttons and gameplay state.
-
-### TriggerBar
-
-- secure slot layout and post-click recovery;
-- four trigger sections and override bars;
-- hotbar, section, class-button, guide, and tools movers;
-- flyout-safe layout restoration.
+- button contents, visibility, shape, and gameplay state.
 
 ### PadSkinForever
 
 - EUI-owned action-button borders;
 - LT/RT/LT+RT modifier badges; BASE has no badge;
 - badge positions in `PadSkinForeverDB`;
-- optional visual adapters for EllesmereUI and Masque.
+- read-only observation of the active native gamepad bar;
+- optional secure anchoring of the eight active D-pad and face buttons;
+- active-row position in `PadSkinForeverDB`.
 
 ## Taint and license boundary
 
@@ -48,23 +44,30 @@ PadSkinForever must not:
 - call `SetAttribute` on native action buttons;
 - reparent native buttons;
 - alter the binding stack;
-- position or resize native action buttons;
-- implement a second secure layout;
+- resize native action buttons;
+- assign actions or bindings through its secure layout;
 - write Blizzard gamepad CVars.
 
-Overlays are PadSkinForever-owned child frames. They inherit visibility,
-opacity, and movement from their Blizzard-owned button without changing that
-button. TriggerBar's All Rights Reserved source and assets are not copied,
-modified, or redistributed.
+The optional active row changes anchors only. Secure wrapped native events
+restore those anchors after layer changes, button presses, and flyout closure;
+Blizzard's buttons retain their original actions and behavior. External All
+Rights Reserved source and assets are not copied, modified, or redistributed.
 
 ## Delivery sequence
 
-1. TriggerBar dependency and removal of PSF's secure layout prototype.
-2. EUI plugin, saved settings, read-only state observer, and movable badges.
-3. EUI-owned per-button borders.
-4. Per-button EUI proc, checked, and highlight glow adapter.
-5. Consume a future public TriggerBar theme API for plates, labels, and movers.
-6. Evaluate optional Masque integration without changing layout ownership.
+1. Independent EUI plugin, saved settings, read-only observer, badges, and
+   PSF-owned borders while Blizzard retains layout.
+2. Provide one disabled-by-default horizontal native row with explicit native
+   fallback.
+3. Securely recover its anchors across modifier changes, button presses,
+   paging, targeting, and flyouts.
+4. Add the optional remaining 24 native buttons only after their arrangement
+   and visibility have been approved.
+5. Consider deeper action-button styling only through safe PSF-owned elements
+   or a future public EllesmereUI action-button primitive.
+
+Steps 2 and later may not weaken Blizzard's ownership of actions, bindings,
+paging, targeting, flyouts, or special bars.
 
 PadSkinForever registers no typed slash command. WoW Forever can attribute
 gamepad binding-stack taint to an add-on command entered through chat.

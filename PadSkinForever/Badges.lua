@@ -103,7 +103,6 @@ function ns.RefreshBadges()
         if badge then
             badge:SetSize(settings.size, settings.size)
             badge:SetShown(settings.enabled
-                and ns.IsTriggerBarLoaded()
                 and key ~= "BASE"
                 and (unlockModeActive or key == activeModifier))
             ApplyPosition(key)
@@ -138,7 +137,6 @@ local function RegisterUnlockElements()
             end,
             isHidden = function()
                 return not ns.GetDB().badges.enabled
-                    or not ns.IsTriggerBarLoaded()
                     or badgeKey == "BASE"
             end,
             savePos = function(_, point, relPoint, x, y)

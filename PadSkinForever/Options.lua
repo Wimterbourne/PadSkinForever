@@ -9,14 +9,14 @@ local function BuildPage(pageName, parent, yOffset)
     local _, h
 
     if pageName == "Appearance" then
-        _, h = W:SectionHeader(parent, "TRIGGERBAR THEME", y); y = y - h
+        _, h = W:SectionHeader(parent, "NATIVE ACTION BARS", y); y = y - h
         _, h = W:Toggle(parent, "EUI action-button borders", y,
             function() return db.appearance.flat end,
             function(value)
                 db.appearance.flat = value
                 ns.RefreshAppearance()
             end,
-            "Adds PadSkinForever-owned EUI borders. TriggerBar remains the sole layout owner."); y = y - h
+            "Adds PadSkinForever-owned borders to native gamepad buttons without changing their actions or layout."); y = y - h
 
         _, h = W:SectionHeader(parent, "MODIFIER BADGES", y); y = y - h
         _, h = W:Toggle(parent, "Show modifier badges", y,
@@ -32,16 +32,32 @@ local function BuildPage(pageName, parent, yOffset)
                 ns.RefreshBadges()
             end); y = y - h
     elseif pageName == "Compatibility" then
-        _, h = W:SectionHeader(parent, "TRIGGERBAR INTEGRATION", y); y = y - h
-        _, h = W:Toggle(parent, "TriggerBar owns layout", y,
-            function() return ns.IsTriggerBarLoaded() end, function() end,
-            "Always enabled. PadSkinForever does not position or resize native action buttons."); y = y - h
+        _, h = W:SectionHeader(parent, "ACTIVE ROW", y); y = y - h
+        _, h = W:Toggle(parent, "Experimental active row (reload required)", y,
+            function() return db.layout.enabled end,
+            function(value)
+                db.layout.enabled = value
+            end,
+            "Moves the active D-pad and face buttons into one secure row. Blizzard keeps actions, bindings, paging, prompts, and flyouts."); y = y - h
+
+        _, h = W:SectionHeader(parent, "NATIVE OWNERSHIP", y); y = y - h
         _, h = W:Toggle(parent, "Preserve Blizzard bindings and actions", y,
             function() return true end, function() end,
-            "PadSkinForever never creates replacement bindings or secure click handlers."); y = y - h
+            "PadSkinForever never creates replacement bindings or action handlers."); y = y - h
+        _, h = W:Toggle(parent, "Preserve native fallback", y,
+            function() return true end, function() end,
+            "Always enabled. Disabling the experimental row and reloading restores Blizzard's native layout."); y = y - h
         _, h = W:Toggle(parent, "Preserve Blizzard Edit Mode state", y,
             function() return true end, function() end,
             "Always enabled. Native gamepad-frame placement remains owned by Blizzard."); y = y - h
+
+        _, h = W:SectionHeader(parent, "DIAGNOSTICS", y); y = y - h
+        _, h = W:Toggle(parent, "Secure event probe (reload required)", y,
+            function() return db.diagnostics.secureProbe end,
+            function(value)
+                db.diagnostics.secureProbe = value
+            end,
+            "Diagnostic only. Reports secure gamepad events in chat and never changes layout or bindings."); y = y - h
     end
 
     return math.abs(y)
@@ -57,7 +73,7 @@ function ns.RegisterOptions()
             {
                 key = "GamepadUI",
                 title = "Gamepad UI",
-                description = "EllesmereUI styling for TriggerBar on WoW Forever.",
+                description = "EllesmereUI presentation for native gamepad action bars on WoW Forever.",
                 pages = { "Appearance", "Compatibility" },
                 buildPage = BuildPage,
                 onReset = ns.ResetSettings,

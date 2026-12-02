@@ -49,6 +49,11 @@ local function CreateBorder(button)
 
     local border = CreateFrame("Frame", nil, button, "BackdropTemplate")
     border:SetAllPoints(button)
+    border:SetBackdrop({
+        edgeFile = "Interface\\Buttons\\WHITE8X8",
+        edgeSize = 1,
+    })
+    border:SetBackdropBorderColor(0.05, 0.82, 0.62, 1)
     border:SetFrameStrata("MEDIUM")
     if border.SetFixedFrameStrata then border:SetFixedFrameStrata(true) end
     border:SetFrameLevel(button:GetFrameLevel() + 20)
@@ -58,7 +63,7 @@ end
 
 function ns.RefreshAppearance()
     if not initialized then return end
-    local shown = ns.IsTriggerBarLoaded() and GetSettings().flat
+    local shown = GetSettings().flat
     for _, border in pairs(borders) do
         border:SetShown(shown)
     end

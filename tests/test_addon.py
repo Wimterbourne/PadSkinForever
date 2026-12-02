@@ -17,7 +17,9 @@ class AddonStructureTests(unittest.TestCase):
     def test_toc_targets_forever_and_loads_existing_files(self):
         toc = (ADDON / "PadSkinForever.toc").read_text()
         self.assertIn("## Interface: 16001", toc)
-        self.assertIn("## Dependencies: EllesmereUI, TriggerBar", toc)
+        self.assertIn("## Dependencies: EllesmereUI", toc)
+        self.assertNotIn("TriggerBar", toc)
+        self.assertNotIn("Masque", toc)
         self.assertIn("## SavedVariables: PadSkinForeverDB", toc)
         self.assertTrue((ADDON / "Media" / "PSFLogo.svg").is_file())
         self.assertTrue((ADDON / "Media" / "PSFLogo.tga").is_file())
@@ -58,24 +60,67 @@ class AddonStructureTests(unittest.TestCase):
         for operation in ("SetPoint", "ClearAllPoints", "SetParent", "SetSize"):
             self.assertNotIn(operation, gamepad)
 
-    def test_triggerbar_is_the_only_loaded_layout_owner(self):
+    def test_independent_native_architecture(self):
         core = (ADDON / "Core.lua").read_text()
         toc = (ADDON / "PadSkinForever.toc").read_text()
         options = (ADDON / "Options.lua").read_text()
-        self.assertNotIn("ActiveRow.lua", toc)
+        self.assertIn("ActiveRow.lua", toc)
+        self.assertNotIn("LayoutProof.lua", toc)
         self.assertNotIn("Glyphs.lua", toc)
-        self.assertNotIn("InitializeActiveRow", core)
-        self.assertNotIn("RefreshActiveRow", core)
-        self.assertIn("IsTriggerBarLoaded", core)
-        self.assertIn("TriggerBar owns layout", options)
+        self.assertIn("SecureProbe.lua", toc)
+        self.assertIn("InitializeActiveRow", core)
+        self.assertNotIn("TriggerBar", core)
+        self.assertNotIn("TriggerBar", options)
+        self.assertIn("Experimental active row", options)
+        self.assertIn("Preserve native fallback", options)
         self.assertNotIn('"Layout"', options)
         self.assertNotIn("ns.InitializeGlyphs()", core)
         self.assertNotIn("SlashCmdList", core)
+
+    def test_secure_probe_is_diagnostic_only(self):
+        core = (ADDON / "Core.lua").read_text()
+        probe = (ADDON / "SecureProbe.lua").read_text()
+        self.assertRegex(core, r"secureProbe\s*=\s*false")
+        self.assertRegex(core, r"enabled\s*=\s*false")
+        self.assertIn("SecureHandlerWrapScript", probe)
+        self.assertIn("SecureHandlerBaseTemplate", probe)
+        for operation in (
+            "SetPoint",
+            "ClearAllPoints",
+            "SetParent",
+            "SetSize",
+            "SetBinding",
+            "SetOverrideBinding",
+            "RegisterStateDriver",
+        ):
+            self.assertNotIn(operation, probe)
+
+    def test_eight_button_active_row_does_not_own_gameplay(self):
+        row = (ADDON / "ActiveRow.lua").read_text()
+        self.assertIn("SecureHandlerWrapScript", row)
+        self.assertIn("ClearAllPoints", row)
+        self.assertIn("SetPoint", row)
+        self.assertIn("InCombatLockdown", row)
+        self.assertIn("BUTTON_ORDER = { 1, 2, 4, 3, 5, 6, 8, 7 }", row)
+        self.assertIn('WrapRelayout(popup, "OnHide")', row)
+        self.assertIn('WrapRelayout(button, "OnClick")', row)
+        self.assertIn("EUI.MakeUnlockElement", row)
+        self.assertIn("EUI:RegisterUnlockElements", row)
+        self.assertIn('key = "PadSkinForeverActiveRow"', row)
+        for operation in (
+            "SetBinding",
+            "SetOverrideBinding",
+            "RegisterStateDriver",
+            "SecureActionButtonTemplate",
+            'SetAttribute("action"',
+        ):
+            self.assertNotIn(operation, row)
 
     def test_eui_theme_uses_owned_button_overlays(self):
         appearance = (ADDON / "Appearance.lua").read_text()
         self.assertIn("S.Panel", appearance)
         self.assertIn('CreateFrame("Frame", nil, button, "BackdropTemplate")', appearance)
+        self.assertIn("SetBackdropBorderColor", appearance)
         self.assertIn("SetFixedFrameStrata", appearance)
         self.assertNotIn("SetShapeToSquare", appearance)
         self.assertNotIn("SetShapeToCircle", appearance)
